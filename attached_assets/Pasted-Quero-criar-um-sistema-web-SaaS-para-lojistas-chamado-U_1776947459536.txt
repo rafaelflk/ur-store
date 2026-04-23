@@ -1,0 +1,210 @@
+Quero criar um sistema web SaaS para lojistas chamado **Ur Store**, com design moderno, profissional e responsivo (desktop e mobile).
+
+## Objetivo do Sistema
+Permitir que cada usuário crie e administre sua própria loja online dentro do sistema, com controle completo de vendas, produtos, clientes, despesas e equipe.
+
+## Estrutura Multiempresa
+Cada loja terá seus próprios dados separados:
+- Produtos
+- Clientes
+- Fornecedores
+- Vendas
+- Usuários/Funcionários
+- Despesas
+- Configurações
+
+## Cadastro Inicial
+Ao criar conta, o usuário deverá escolher:
+
+1. Criar uma nova loja
+ou
+2. Entrar em uma loja existente
+
+Se escolher entrar em loja existente:
+- Deve informar código ou e-mail da loja
+- O administrador da loja deve aprovar a entrada
+
+## Tipos de Usuários e Permissões
+Criar sistema de cargos e permissões:
+
+### Administrador
+- Acesso total
+
+### Gerente
+- Pode vender, cadastrar produtos, clientes e ver relatórios
+
+### Vendedor
+- Apenas vendas e clientes
+
+### Financeiro
+- Controle de despesas e relatórios financeiros
+
+### Estoque
+- Controle de produtos e fornecedores
+
+## Módulos do Sistema
+
+### 1. Dashboard Inteligente
+Exibir:
+
+- Total vendido hoje
+- Total vendido no mês
+- Lucro estimado
+- Produtos com baixo estoque
+- Últimas vendas
+- Despesas do mês
+- Ranking de produtos mais vendidos
+- Gráficos de vendas
+
+### 2. Cadastro de Produtos
+Campos:
+
+- Nome
+- Código SKU
+- Categoria
+- Marca
+- Fornecedor
+- Preço de custo
+- Preço de venda
+- Estoque atual
+- Estoque mínimo
+- Foto do produto
+- Descrição
+- Status ativo/inativo
+
+### 3. Cadastro de Clientes
+Campos: obs: com mascara nos campos de preenchimento
+
+- Nome
+- Nascimento
+- CPF/CNPJ
+- Telefone
+- WhatsApp
+- E-mail
+- Endereço
+- Histórico de compras
+- Observações
+
+### 4. Cadastro de Fornecedores
+Campos: obs: com mascara nos campos de preenchimento
+
+- Razão social
+- Nome fantasia
+- CNPJ
+- Telefone
+- E-mail
+- Endereço
+- Produtos fornecidos
+
+### 5. Cadastro de Vendas
+Permitir:
+
+- Venda à vista
+- Venda a prazo
+- Venda no cartão
+- PIX
+- Dinheiro
+- Parcelamento
+
+Campos:
+
+- Cliente
+- Produtos vendidos
+- Quantidade
+- Desconto
+- Forma de pagamento
+- Parcelas
+- Valor total
+- Status pagamento
+- Vendedor responsável
+- Data da venda
+
+### 6. Controle Financeiro
+Cadastro de despesas:
+
+- Aluguel
+- Energia
+- Água
+- Funcionários
+- Compras
+- Outras despesas
+
+Campos:
+
+- Categoria
+- Valor
+- Data vencimento
+- Status pago/pendente
+
+### 7. Usuários e Funcionários
+Cadastro interno: obs: com mascara nos campos de preenchimento
+
+- Nome
+- E-mail
+- Senha
+- Cargo
+- Foto de perfil
+- Status ativo/inativo
+
+### 8. Configuração da Loja
+Campos: obs: com mascara nos campos de preenchimento
+
+- Nome da loja
+- Logo (upload)
+- Endereço
+- Telefone
+- WhatsApp
+- Instagram
+- Horário de funcionamento
+- Cores do sistema
+- Plano atual
+
+Mostrar logo no painel.
+
+### 9. Logs do Sistema
+Registrar tudo:
+
+- Usuário que alterou
+- O que alterou
+- Data e hora
+- IP
+- Tela utilizada
+
+### 10. Landing Page Pública
+Criar homepage moderna com:
+
+- Hero section impactante
+- Benefícios do sistema
+- Planos
+- Depoimentos
+- CTA para cadastro
+- FAQ
+- Login
+
+## Design
+Quero visual premium estilo:
+
+- Stripe
+- Shopify
+- Notion
+- Apple
+
+Com:
+- animações suaves
+- cards modernos
+- dashboard bonito
+- dark mode
+- UX profissional
+
+
+## 11. Diferenciais Extras
+Adicionar:
+
+- Emissão de recibo
+- Impressão de venda
+- Exportar PDF / Excel
+- Backup automático
+- Notificações
+- Sistema rápido e seguro
+
+Crie toda estrutura completa desse sistema.

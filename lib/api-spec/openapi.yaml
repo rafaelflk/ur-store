@@ -1,22 +1,29 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Ur Store SaaS API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: Auth
+  - name: Stores
+  - name: Members
+  - name: Products
+  - name: Customers
+  - name: Suppliers
+  - name: Sales
+  - name: Expenses
+  - name: Dashboard
+  - name: Logs
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +31,984 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/user:
+    get:
+      tags: [Auth]
+      operationId: getCurrentAuthUser
+      summary: Get the currently authenticated user
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+        - $ref: '#/components/parameters/SessionCookie'
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthUserEnvelope'
+  /login:
+    get:
+      tags: [Auth]
+      operationId: beginBrowserLogin
+      parameters:
+        - name: returnTo
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        '302': { description: redirect }
+  /callback:
+    get:
+      tags: [Auth]
+      operationId: handleBrowserLoginCallback
+      parameters:
+        - name: code
+          in: query
+          required: false
+          schema: { type: string }
+        - name: state
+          in: query
+          required: false
+          schema: { type: string }
+        - name: iss
+          in: query
+          required: false
+          schema: { type: string, format: uri }
+      responses:
+        '302': { description: redirect }
+  /logout:
+    get:
+      tags: [Auth]
+      operationId: logoutBrowserSession
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+        - $ref: '#/components/parameters/SessionCookie'
+      responses:
+        '302': { description: redirect }
+  /mobile-auth/token-exchange:
+    post:
+      tags: [Auth]
+      operationId: exchangeMobileAuthorizationCode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MobileTokenExchangeRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MobileTokenExchangeSuccess' }
+        '400':
+          description: bad
+          content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } }
+        '401':
+          description: bad
+          content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } }
+        '500':
+          description: bad
+          content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } }
+  /mobile-auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logoutMobileSession
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+      responses:
+        '200':
+          description: ok
+          content: { application/json: { schema: { $ref: '#/components/schemas/LogoutSuccess' } } }
+
+  /stores:
+    get:
+      tags: [Stores]
+      operationId: listMyStores
+      summary: List stores the current user belongs to
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/StoreMembership' }
+    post:
+      tags: [Stores]
+      operationId: createStore
+      summary: Create a new store
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateStoreInput' }
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Store' }
+
+  /stores/active:
+    get:
+      tags: [Stores]
+      operationId: getActiveStore
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ActiveStoreEnvelope' }
+    put:
+      tags: [Stores]
+      operationId: setActiveStore
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SetActiveStorePayload' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ActiveStoreEnvelope' }
+
+  /stores/join:
+    post:
+      tags: [Stores]
+      operationId: requestJoinStore
+      summary: Request to join an existing store by code or owner email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/JoinStoreInput' }
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JoinRequest' }
+
+  /stores/current:
+    put:
+      tags: [Stores]
+      operationId: updateCurrentStore
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateStoreInput' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Store' }
+
+  /stores/current/join-requests:
+    get:
+      tags: [Stores]
+      operationId: listJoinRequests
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/JoinRequest' }
+
+  /stores/current/join-requests/{requestId}:
+    put:
+      tags: [Stores]
+      operationId: resolveJoinRequest
+      parameters:
+        - { name: requestId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResolveJoinRequestPayload' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JoinRequest' }
+
+  /members:
+    get:
+      tags: [Members]
+      operationId: listMembers
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Member' }
+  /members/{memberId}:
+    put:
+      tags: [Members]
+      operationId: updateMember
+      parameters:
+        - { name: memberId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateMemberInput' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Member' }
+    delete:
+      tags: [Members]
+      operationId: removeMember
+      parameters:
+        - { name: memberId, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: ok }
+
+  /products:
+    get:
+      tags: [Products]
+      operationId: listProducts
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Product' }
+    post:
+      tags: [Products]
+      operationId: createProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateProductInput' }
+      responses:
+        '201':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Product' }
+  /products/{productId}:
+    get:
+      tags: [Products]
+      operationId: getProduct
+      parameters:
+        - { name: productId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Product' }
+    put:
+      tags: [Products]
+      operationId: updateProduct
+      parameters:
+        - { name: productId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateProductInput' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Product' }
+    delete:
+      tags: [Products]
+      operationId: deleteProduct
+      parameters:
+        - { name: productId, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: ok }
+
+  /customers:
+    get:
+      tags: [Customers]
+      operationId: listCustomers
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Customer' }
+    post:
+      tags: [Customers]
+      operationId: createCustomer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateCustomerInput' }
+      responses:
+        '201':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Customer' }
+  /customers/{customerId}:
+    get:
+      tags: [Customers]
+      operationId: getCustomer
+      parameters:
+        - { name: customerId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CustomerDetail' }
+    put:
+      tags: [Customers]
+      operationId: updateCustomer
+      parameters:
+        - { name: customerId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateCustomerInput' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Customer' }
+    delete:
+      tags: [Customers]
+      operationId: deleteCustomer
+      parameters:
+        - { name: customerId, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: ok }
+
+  /suppliers:
+    get:
+      tags: [Suppliers]
+      operationId: listSuppliers
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Supplier' }
+    post:
+      tags: [Suppliers]
+      operationId: createSupplier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateSupplierInput' }
+      responses:
+        '201':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Supplier' }
+  /suppliers/{supplierId}:
+    put:
+      tags: [Suppliers]
+      operationId: updateSupplier
+      parameters:
+        - { name: supplierId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateSupplierInput' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Supplier' }
+    delete:
+      tags: [Suppliers]
+      operationId: deleteSupplier
+      parameters:
+        - { name: supplierId, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: ok }
+
+  /sales:
+    get:
+      tags: [Sales]
+      operationId: listSales
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Sale' }
+    post:
+      tags: [Sales]
+      operationId: createSale
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateSaleInput' }
+      responses:
+        '201':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SaleDetail' }
+  /sales/{saleId}:
+    get:
+      tags: [Sales]
+      operationId: getSale
+      parameters:
+        - { name: saleId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SaleDetail' }
+  /sales/{saleId}/status:
+    put:
+      tags: [Sales]
+      operationId: updateSaleStatus
+      parameters:
+        - { name: saleId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateSaleStatusPayload' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sale' }
+
+  /expenses:
+    get:
+      tags: [Expenses]
+      operationId: listExpenses
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Expense' }
+    post:
+      tags: [Expenses]
+      operationId: createExpense
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateExpenseInput' }
+      responses:
+        '201':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Expense' }
+  /expenses/{expenseId}:
+    put:
+      tags: [Expenses]
+      operationId: updateExpense
+      parameters:
+        - { name: expenseId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateExpenseInput' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Expense' }
+    delete:
+      tags: [Expenses]
+      operationId: deleteExpense
+      parameters:
+        - { name: expenseId, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: ok }
+
+  /dashboard/summary:
+    get:
+      tags: [Dashboard]
+      operationId: getDashboardSummary
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DashboardSummary' }
+  /dashboard/sales-trend:
+    get:
+      tags: [Dashboard]
+      operationId: getSalesTrend
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SalesTrendPoint' }
+  /dashboard/top-products:
+    get:
+      tags: [Dashboard]
+      operationId: getTopProducts
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/TopProduct' }
+  /dashboard/low-stock:
+    get:
+      tags: [Dashboard]
+      operationId: getLowStockProducts
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Product' }
+  /dashboard/recent-sales:
+    get:
+      tags: [Dashboard]
+      operationId: getRecentSales
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Sale' }
+
+  /logs:
+    get:
+      tags: [Logs]
+      operationId: listAuditLogs
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AuditLog' }
+
 components:
+  parameters:
+    AuthorizationSessionHeader:
+      name: Authorization
+      in: header
+      required: false
+      schema: { type: string }
+    SessionCookie:
+      name: sid
+      in: cookie
+      required: false
+      schema: { type: string }
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
-        status:
-          type: string
-      required:
-        - status
+        status: { type: string }
+    SetActiveStorePayload:
+      type: object
+      required: [storeId]
+      properties:
+        storeId: { type: string }
+    ResolveJoinRequestPayload:
+      type: object
+      required: [action, role]
+      properties:
+        action: { type: string, enum: [approve, reject] }
+        role: { type: string, enum: [admin, manager, seller, finance, stock] }
+    UpdateSaleStatusPayload:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [pending, paid, cancelled] }
 
+    AuthUser:
+      type: object
+      required: [id, email, firstName, lastName, profileImageUrl]
+      properties:
+        id: { type: string }
+        email: { type: [string, 'null'], format: email }
+        firstName: { type: [string, 'null'] }
+        lastName: { type: [string, 'null'] }
+        profileImageUrl: { type: [string, 'null'] }
+    AuthUserEnvelope:
+      type: object
+      required: [user]
+      properties:
+        user:
+          oneOf:
+            - $ref: '#/components/schemas/AuthUser'
+            - type: 'null'
+    MobileTokenExchangeRequest:
+      type: object
+      required: [code, code_verifier, redirect_uri, state]
+      properties:
+        code: { type: string, minLength: 1 }
+        code_verifier: { type: string, minLength: 1 }
+        redirect_uri: { type: string, minLength: 1, format: uri }
+        state: { type: string, minLength: 1 }
+        nonce: { type: string, minLength: 1 }
+    MobileTokenExchangeSuccess:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string }
+    LogoutSuccess:
+      type: object
+      required: [success]
+      properties:
+        success: { type: boolean, const: true }
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+
+    Store:
+      type: object
+      required: [id, name, code, createdAt]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        code: { type: string }
+        ownerEmail: { type: [string, 'null'] }
+        logoUrl: { type: [string, 'null'] }
+        address: { type: [string, 'null'] }
+        phone: { type: [string, 'null'] }
+        whatsapp: { type: [string, 'null'] }
+        instagram: { type: [string, 'null'] }
+        hours: { type: [string, 'null'] }
+        primaryColor: { type: [string, 'null'] }
+        plan: { type: [string, 'null'] }
+        createdAt: { type: string }
+    StoreMembership:
+      type: object
+      required: [store, role, status]
+      properties:
+        store: { $ref: '#/components/schemas/Store' }
+        role: { type: string, enum: [admin, manager, seller, finance, stock] }
+        status: { type: string, enum: [active, pending] }
+    ActiveStoreEnvelope:
+      type: object
+      required: [store, role]
+      properties:
+        store:
+          oneOf:
+            - $ref: '#/components/schemas/Store'
+            - type: 'null'
+        role:
+          oneOf:
+            - { type: string, enum: [admin, manager, seller, finance, stock] }
+            - type: 'null'
+    CreateStoreInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1 }
+        address: { type: string }
+        phone: { type: string }
+        whatsapp: { type: string }
+        instagram: { type: string }
+        hours: { type: string }
+        primaryColor: { type: string }
+    UpdateStoreInput:
+      type: object
+      properties:
+        name: { type: string }
+        logoUrl: { type: string }
+        address: { type: string }
+        phone: { type: string }
+        whatsapp: { type: string }
+        instagram: { type: string }
+        hours: { type: string }
+        primaryColor: { type: string }
+        plan: { type: string }
+    JoinStoreInput:
+      type: object
+      properties:
+        code: { type: string }
+        ownerEmail: { type: string, format: email }
+    JoinRequest:
+      type: object
+      required: [id, storeId, userId, status, createdAt]
+      properties:
+        id: { type: string }
+        storeId: { type: string }
+        userId: { type: string }
+        userEmail: { type: [string, 'null'] }
+        userName: { type: [string, 'null'] }
+        storeName: { type: [string, 'null'] }
+        status: { type: string, enum: [pending, approved, rejected] }
+        createdAt: { type: string }
+
+    Member:
+      type: object
+      required: [id, userId, role, status, createdAt]
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        email: { type: [string, 'null'] }
+        firstName: { type: [string, 'null'] }
+        lastName: { type: [string, 'null'] }
+        profileImageUrl: { type: [string, 'null'] }
+        role: { type: string, enum: [admin, manager, seller, finance, stock] }
+        status: { type: string, enum: [active, inactive] }
+        createdAt: { type: string }
+    UpdateMemberInput:
+      type: object
+      properties:
+        role: { type: string, enum: [admin, manager, seller, finance, stock] }
+        status: { type: string, enum: [active, inactive] }
+
+    Product:
+      type: object
+      required: [id, name, sku, price, stock, active, createdAt]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        sku: { type: string }
+        category: { type: [string, 'null'] }
+        brand: { type: [string, 'null'] }
+        supplierId: { type: [string, 'null'] }
+        supplierName: { type: [string, 'null'] }
+        cost: { type: number }
+        price: { type: number }
+        stock: { type: integer }
+        minStock: { type: integer }
+        imageUrl: { type: [string, 'null'] }
+        description: { type: [string, 'null'] }
+        active: { type: boolean }
+        createdAt: { type: string }
+    CreateProductInput:
+      type: object
+      required: [name, sku, price]
+      properties:
+        name: { type: string, minLength: 1 }
+        sku: { type: string, minLength: 1 }
+        category: { type: string }
+        brand: { type: string }
+        supplierId: { type: string }
+        cost: { type: number, minimum: 0 }
+        price: { type: number, minimum: 0 }
+        stock: { type: integer, minimum: 0 }
+        minStock: { type: integer, minimum: 0 }
+        imageUrl: { type: string }
+        description: { type: string }
+        active: { type: boolean }
+
+    Customer:
+      type: object
+      required: [id, name, createdAt]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        birthDate: { type: [string, 'null'] }
+        document: { type: [string, 'null'] }
+        phone: { type: [string, 'null'] }
+        whatsapp: { type: [string, 'null'] }
+        email: { type: [string, 'null'] }
+        address: { type: [string, 'null'] }
+        notes: { type: [string, 'null'] }
+        totalSpent: { type: number }
+        createdAt: { type: string }
+    CustomerDetail:
+      allOf:
+        - $ref: '#/components/schemas/Customer'
+        - type: object
+          properties:
+            sales:
+              type: array
+              items: { $ref: '#/components/schemas/Sale' }
+    CreateCustomerInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1 }
+        birthDate: { type: string }
+        document: { type: string }
+        phone: { type: string }
+        whatsapp: { type: string }
+        email: { type: string }
+        address: { type: string }
+        notes: { type: string }
+
+    Supplier:
+      type: object
+      required: [id, name, createdAt]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        tradeName: { type: [string, 'null'] }
+        document: { type: [string, 'null'] }
+        phone: { type: [string, 'null'] }
+        email: { type: [string, 'null'] }
+        address: { type: [string, 'null'] }
+        productsSupplied: { type: [string, 'null'] }
+        createdAt: { type: string }
+    CreateSupplierInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1 }
+        tradeName: { type: string }
+        document: { type: string }
+        phone: { type: string }
+        email: { type: string }
+        address: { type: string }
+        productsSupplied: { type: string }
+
+    SaleItem:
+      type: object
+      required: [productId, quantity, unitPrice]
+      properties:
+        productId: { type: string }
+        productName: { type: [string, 'null'] }
+        quantity: { type: integer, minimum: 1 }
+        unitPrice: { type: number, minimum: 0 }
+    Sale:
+      type: object
+      required: [id, total, status, paymentMethod, createdAt]
+      properties:
+        id: { type: string }
+        customerId: { type: [string, 'null'] }
+        customerName: { type: [string, 'null'] }
+        sellerId: { type: [string, 'null'] }
+        sellerName: { type: [string, 'null'] }
+        subtotal: { type: number }
+        discount: { type: number }
+        total: { type: number }
+        paymentMethod: { type: string, enum: [cash, pix, credit, debit, term] }
+        installments: { type: integer }
+        status: { type: string, enum: [pending, paid, cancelled] }
+        notes: { type: [string, 'null'] }
+        createdAt: { type: string }
+    SaleDetail:
+      allOf:
+        - $ref: '#/components/schemas/Sale'
+        - type: object
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/SaleItem' }
+    CreateSaleInput:
+      type: object
+      required: [items, paymentMethod]
+      properties:
+        customerId: { type: string }
+        items:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/SaleItem' }
+        discount: { type: number, minimum: 0 }
+        paymentMethod: { type: string, enum: [cash, pix, credit, debit, term] }
+        installments: { type: integer, minimum: 1 }
+        status: { type: string, enum: [pending, paid, cancelled] }
+        notes: { type: string }
+
+    Expense:
+      type: object
+      required: [id, description, category, amount, status, dueDate, createdAt]
+      properties:
+        id: { type: string }
+        description: { type: string }
+        category: { type: string, enum: [rent, energy, water, payroll, purchases, other] }
+        amount: { type: number }
+        dueDate: { type: string }
+        status: { type: string, enum: [pending, paid] }
+        notes: { type: [string, 'null'] }
+        createdAt: { type: string }
+    CreateExpenseInput:
+      type: object
+      required: [description, category, amount, dueDate]
+      properties:
+        description: { type: string, minLength: 1 }
+        category: { type: string, enum: [rent, energy, water, payroll, purchases, other] }
+        amount: { type: number, minimum: 0 }
+        dueDate: { type: string }
+        status: { type: string, enum: [pending, paid] }
+        notes: { type: string }
+
+    DashboardSummary:
+      type: object
+      required: [salesToday, salesMonth, profitMonth, expensesMonth, lowStockCount, customerCount, productCount, pendingSalesCount]
+      properties:
+        salesToday: { type: number }
+        salesMonth: { type: number }
+        profitMonth: { type: number }
+        expensesMonth: { type: number }
+        lowStockCount: { type: integer }
+        customerCount: { type: integer }
+        productCount: { type: integer }
+        pendingSalesCount: { type: integer }
+    SalesTrendPoint:
+      type: object
+      required: [date, total]
+      properties:
+        date: { type: string }
+        total: { type: number }
+    TopProduct:
+      type: object
+      required: [productId, productName, quantitySold, revenue]
+      properties:
+        productId: { type: string }
+        productName: { type: string }
+        quantitySold: { type: integer }
+        revenue: { type: number }
+
+    AuditLog:
+      type: object
+      required: [id, userId, action, entity, createdAt]
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        userName: { type: [string, 'null'] }
+        action: { type: string }
+        entity: { type: string }
+        entityId: { type: [string, 'null'] }
+        screen: { type: [string, 'null'] }
+        ip: { type: [string, 'null'] }
+        details: { type: [string, 'null'] }
+        createdAt: { type: string }

@@ -1,27 +1,40 @@
-# Workspace
+# Ur Store
 
-## Overview
+SaaS multi-loja em português (pt-BR) para lojistas brasileiros: PDV, produtos, clientes, fornecedores, vendas, despesas, equipe com permissões, dashboard, auditoria e landing page.
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+## Estrutura
 
-## Stack
+Monorepo pnpm com artefatos:
 
-- **Monorepo tool**: pnpm workspaces
-- **Node.js version**: 24
-- **Package manager**: pnpm
-- **TypeScript version**: 5.9
-- **API framework**: Express 5
-- **Database**: PostgreSQL + Drizzle ORM
-- **Validation**: Zod (`zod/v4`), `drizzle-zod`
-- **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
+- `artifacts/ur-store` — Frontend React + Vite (rota `/`). Wouter, TanStack Query, hooks Orval do `@workspace/api-client-react`, shadcn/ui, framer-motion, recharts, sonner, react-hook-form + zod. Tema claro/escuro, paleta indigo/slate.
+- `artifacts/api-server` — Express API. Replit Auth (OIDC + PKCE), middleware de sessão, contexto de loja ativa via `userPreferences`, RBAC por rota (`requireStore("admin", ...)`), trilha de auditoria.
+- `artifacts/mockup-sandbox` — Sandbox de prototipação (não usado em produção).
 
-## Key Commands
+Bibliotecas compartilhadas:
 
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- `pnpm --filter @workspace/api-server run dev` — run API server locally
+- `lib/api-spec` — OpenAPI (`openapi.yaml`) → gera tipos via Orval.
+- `lib/api-client-react` — Hooks React Query gerados.
+- `lib/api-zod` — Schemas Zod gerados.
+- `lib/db` — Drizzle ORM. Schemas em `src/schema/auth.ts` (usersTable, sessionsTable) e `src/schema/store.ts` (stores, storeMembers, storeJoinRequests, userPreferences, suppliers, products, customers, sales, saleItems, expenses, auditLogs).
+- `lib/replit-auth-web` — Hook `useAuth` (login/logout via OIDC).
 
-See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+## Banco de dados
+
+PostgreSQL (variável `DATABASE_URL`). Tabelas aplicadas via `pnpm --filter @workspace/db run push`.
+
+## Modelo de papéis
+
+`admin`, `manager`, `seller`, `finance`, `stock`. Loja ativa por usuário em `userPreferences.activeStoreId`. Convites via código curto da loja (`stores.code`) ou e-mail do dono.
+
+## Convenções
+
+- Frontend importa hooks/tipos exclusivamente de `@workspace/api-client-react`.
+- Mutations: `useUpdateX().mutateAsync({ <entity>Id, data })`. Queries não recebem `storeId` (loja vem do contexto de sessão).
+- Toda mutação invalida `getListXQueryKey()` correspondente.
+- Formatação BRL via `Intl.NumberFormat('pt-BR', ...)`.
+
+## Scripts
+
+- `pnpm --filter @workspace/api-spec run codegen` — regenera tipos (Orval) e roda typecheck das libs.
+- `pnpm --filter @workspace/db run push` — aplica schema no banco.
+- `pnpm -w run typecheck` — typecheck completo.

@@ -1,0 +1,20 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "QN_RmlofkfRIE5hIL3GmM"
+uri = "file://artifacts/ur-store/public/images/hero-dashboard.png"
+type = "image"
+title = "Dashboard UI Mockup"
+
+[[generated]]
+id = "J7iqIt4NYne_TQixVo17R"
+uri = "file://artifacts/ur-store/public/images/mobile-app.png"
+type = "image"
+title = "Store Owner Mobile App"
+
+[[generated]]
+id = "X8OyyIEgXTmuhEfCp9EeV"
+uri = "file://artifacts/ur-store/public/images/retail-ops.png"
+type = "image"
+title = "Retail store operations"
