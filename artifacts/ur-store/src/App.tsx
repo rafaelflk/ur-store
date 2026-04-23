@@ -20,6 +20,7 @@ import Settings from "@/pages/settings";
 import Logs from "@/pages/logs";
 import Sales from "@/pages/sales";
 import SaleDetail from "@/pages/sale-detail";
+import Reports from "@/pages/reports";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -43,6 +44,7 @@ function Router() {
       <Route path="/sales" component={Sales} />
       <Route path="/sales/:id" component={SaleDetail} />
       <Route path="/expenses" component={Expenses} />
+      <Route path="/reports" component={Reports} />
       <Route path="/team" component={Team} />
       <Route path="/settings" component={Settings} />
       <Route path="/logs" component={Logs} />

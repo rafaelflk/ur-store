@@ -915,6 +915,8 @@ components:
         id: { type: string }
         customerId: { type: [string, 'null'] }
         customerName: { type: [string, 'null'] }
+        customerPhone: { type: [string, 'null'] }
+        customerDocument: { type: [string, 'null'] }
         sellerId: { type: [string, 'null'] }
         sellerName: { type: [string, 'null'] }
         subtotal: { type: number }

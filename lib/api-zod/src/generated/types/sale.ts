@@ -15,6 +15,10 @@ export interface Sale {
   /** @nullable */
   customerName?: string | null;
   /** @nullable */
+  customerPhone?: string | null;
+  /** @nullable */
+  customerDocument?: string | null;
+  /** @nullable */
   sellerId?: string | null;
   /** @nullable */
   sellerName?: string | null;

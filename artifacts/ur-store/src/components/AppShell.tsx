@@ -25,6 +25,7 @@ import {
   Menu,
   Shield,
   Store,
+  FileSpreadsheet,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
 import { useSetActiveStore } from "@workspace/api-client-react";
@@ -37,6 +38,7 @@ const navItems = [
   { href: "/customers", label: "Clientes", icon: Users, roles: ["admin", "manager", "seller"] },
   { href: "/suppliers", label: "Fornecedores", icon: Truck, roles: ["admin", "manager", "stock"] },
   { href: "/expenses", label: "Despesas", icon: Receipt, roles: ["admin", "manager", "finance"] },
+  { href: "/reports", label: "Relatórios Contábeis", icon: FileSpreadsheet, roles: ["admin", "manager", "finance"] },
   { href: "/team", label: "Equipe", icon: Shield, roles: ["admin", "manager"] },
   { href: "/settings", label: "Configurações", icon: Settings, roles: ["admin", "manager"] },
   { href: "/logs", label: "Logs de Auditoria", icon: Store, roles: ["admin"] }, // Using store as a placeholder, can use FileText

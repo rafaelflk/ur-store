@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { formatCurrency, formatDateTime } from "@/lib/formatters";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { ArrowLeft, Printer, Receipt, CheckCircle, XCircle } from "lucide-react";
+import { ArrowLeft, Printer, Receipt, CheckCircle, XCircle, Share2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
@@ -51,6 +51,65 @@ export default function SaleDetail() {
     window.print();
   };
 
+  const buildReceiptText = () => {
+    if (!sale) return "";
+    const lines: string[] = [];
+    lines.push(`*${activeStore?.name ?? "Loja"}*`);
+    if (activeStore?.address) lines.push(activeStore.address);
+    if (activeStore?.phone) lines.push(`Tel: ${activeStore.phone}`);
+    lines.push("");
+    lines.push(`*RECIBO #${sale.id.slice(0, 8).toUpperCase()}*`);
+    lines.push(`Data: ${formatDateTime(sale.createdAt)}`);
+    lines.push(`Cliente: ${sale.customerName || "Consumidor Final"}`);
+    lines.push("");
+    lines.push("*Itens:*");
+    sale.items?.forEach((item) => {
+      lines.push(
+        `• ${item.quantity}x ${item.productName ?? "Produto"} — ${formatCurrency(item.quantity * item.unitPrice)}`,
+      );
+    });
+    lines.push("");
+    lines.push(`Subtotal: ${formatCurrency(sale.subtotal || 0)}`);
+    if (sale.discount) lines.push(`Desconto: -${formatCurrency(sale.discount)}`);
+    lines.push(`*TOTAL: ${formatCurrency(sale.total)}*`);
+    lines.push("");
+    lines.push(`Pagamento: ${paymentMethodLabels[sale.paymentMethod]}`);
+    if (sale.installments && sale.installments > 1) {
+      lines.push(`Parcelas: ${sale.installments}x de ${formatCurrency(sale.total / sale.installments)}`);
+    }
+    lines.push("");
+    lines.push("Obrigado pela preferência!");
+    return lines.join("\n");
+  };
+
+  const handleShareWhatsApp = async () => {
+    const text = buildReceiptText();
+    const phone = (sale?.customerPhone || "").replace(/\D/g, "");
+    const url = phone
+      ? `https://wa.me/55${phone}?text=${encodeURIComponent(text)}`
+      : `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+
+  const handleNativeShare = async () => {
+    const text = buildReceiptText();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `Recibo #${sale?.id.slice(0, 8)}`, text });
+        return;
+      } catch {
+        // user cancelled
+        return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success("Recibo copiado para a área de transferência");
+    } catch {
+      toast.error("Não foi possível compartilhar");
+    }
+  };
+
   if (isLoading) {
     return (
       <AppShell>
@@ -88,6 +147,19 @@ export default function SaleDetail() {
             <h1 className="text-3xl font-bold tracking-tight">Detalhes da Venda</h1>
           </div>
           <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              onClick={handleShareWhatsApp}
+              className="text-emerald-600 border-emerald-600/30 hover:bg-emerald-600/10 hover:text-emerald-700"
+            >
+              <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.247-.694.247-1.289.173-1.413-.074-.124-.272-.198-.57-.347zM12.057 21.785h-.005a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982 1-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.992c-.003 5.45-4.437 9.886-9.886 9.886zm8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.473-8.413z"/>
+              </svg>
+              WhatsApp
+            </Button>
+            <Button variant="outline" onClick={handleNativeShare}>
+              <Share2 className="mr-2 h-4 w-4" /> Compartilhar
+            </Button>
             <Button variant="outline" onClick={handlePrint}>
               <Printer className="mr-2 h-4 w-4" /> Imprimir Recibo
             </Button>

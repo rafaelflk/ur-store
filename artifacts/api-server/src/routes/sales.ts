@@ -7,11 +7,16 @@ const router: IRouter = Router();
 
 const toNum = (v: unknown) => (v == null ? 0 : Number(v));
 
-function serializeSale(s: typeof sales.$inferSelect, extras: { customerName?: string | null; sellerName?: string | null } = {}) {
+function serializeSale(
+  s: typeof sales.$inferSelect,
+  extras: { customerName?: string | null; customerPhone?: string | null; customerDocument?: string | null; sellerName?: string | null } = {},
+) {
   return {
     id: s.id,
     customerId: s.customerId,
     customerName: extras.customerName ?? null,
+    customerPhone: extras.customerPhone ?? null,
+    customerDocument: extras.customerDocument ?? null,
     sellerId: s.sellerId,
     sellerName: extras.sellerName ?? null,
     subtotal: toNum(s.subtotal),
@@ -28,7 +33,7 @@ function serializeSale(s: typeof sales.$inferSelect, extras: { customerName?: st
 router.get("/sales", requireStore(), async (req: Request, res: Response) => {
   const storeId = req.activeStoreId!;
   const rows = await db
-    .select({ s: sales, customerName: customers.name, sellerFirst: usersTable.firstName, sellerLast: usersTable.lastName })
+    .select({ s: sales, customerName: customers.name, customerPhone: customers.phone, customerDocument: customers.document, sellerFirst: usersTable.firstName, sellerLast: usersTable.lastName })
     .from(sales)
     .leftJoin(customers, eq(customers.id, sales.customerId))
     .leftJoin(usersTable, eq(usersTable.id, sales.sellerId))
@@ -38,6 +43,8 @@ router.get("/sales", requireStore(), async (req: Request, res: Response) => {
     rows.map((r) =>
       serializeSale(r.s, {
         customerName: r.customerName,
+        customerPhone: r.customerPhone,
+        customerDocument: r.customerDocument,
         sellerName: r.sellerFirst ? `${r.sellerFirst} ${r.sellerLast ?? ""}`.trim() : null,
       }),
     ),
@@ -110,7 +117,7 @@ router.get("/sales/:saleId", requireStore(), async (req: Request, res: Response)
   const storeId = req.activeStoreId!;
   const saleId = req.params.saleId as string;
   const [row] = await db
-    .select({ s: sales, customerName: customers.name, sellerFirst: usersTable.firstName, sellerLast: usersTable.lastName })
+    .select({ s: sales, customerName: customers.name, customerPhone: customers.phone, customerDocument: customers.document, sellerFirst: usersTable.firstName, sellerLast: usersTable.lastName })
     .from(sales)
     .leftJoin(customers, eq(customers.id, sales.customerId))
     .leftJoin(usersTable, eq(usersTable.id, sales.sellerId))
@@ -121,7 +128,7 @@ router.get("/sales/:saleId", requireStore(), async (req: Request, res: Response)
   }
   const items = await db.select().from(saleItems).where(eq(saleItems.saleId, saleId));
   res.json({
-    ...serializeSale(row.s, { customerName: row.customerName, sellerName: row.sellerFirst ? `${row.sellerFirst} ${row.sellerLast ?? ""}`.trim() : null }),
+    ...serializeSale(row.s, { customerName: row.customerName, customerPhone: row.customerPhone, customerDocument: row.customerDocument, sellerName: row.sellerFirst ? `${row.sellerFirst} ${row.sellerLast ?? ""}`.trim() : null }),
     items: items.map((i) => ({
       productId: i.productId,
       productName: i.productName,
