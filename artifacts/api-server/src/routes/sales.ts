@@ -53,7 +53,7 @@ router.get("/sales", requireStore(), async (req: Request, res: Response) => {
 
 router.post("/sales", requireStore("admin", "manager", "seller"), async (req: Request, res: Response) => {
   const storeId = req.activeStoreId!;
-  const userId = req.user!.id;
+  const userId = req.userId!;
   const b = req.body ?? {};
   if (!Array.isArray(b.items) || b.items.length === 0 || !b.paymentMethod) {
     res.status(400).json({ error: "Itens e forma de pagamento obrigatórios" });
@@ -161,7 +161,7 @@ router.put("/sales/:saleId/status", requireStore("admin", "manager", "seller", "
     }
   }
   const [s] = await db.update(sales).set({ status }).where(eq(sales.id, saleId)).returning();
-  await logAudit({ storeId, userId: req.user!.id, action: "update_status", entity: "sale", entityId: saleId, screen: "sales", ip: req.ip ?? null, details: { status } });
+  await logAudit({ storeId, userId: req.userId!, action: "update_status", entity: "sale", entityId: saleId, screen: "sales", ip: req.ip ?? null, details: { status } });
   res.json(serializeSale(s));
 });
 

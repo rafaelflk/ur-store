@@ -63,7 +63,7 @@ router.post("/products", requireStore("admin", "manager", "stock"), async (req: 
       active: b.active ?? true,
     })
     .returning();
-  await logAudit({ storeId, userId: req.user!.id, action: "create", entity: "product", entityId: p.id, screen: "products", ip: req.ip ?? null });
+  await logAudit({ storeId, userId: req.userId!, action: "create", entity: "product", entityId: p.id, screen: "products", ip: req.ip ?? null });
   res.json(serializeProduct(p));
 });
 
@@ -102,7 +102,7 @@ router.put("/products/:productId", requireStore("admin", "manager", "stock"), as
     res.status(404).json({ error: "Produto não encontrado" });
     return;
   }
-  await logAudit({ storeId, userId: req.user!.id, action: "update", entity: "product", entityId: productId, screen: "products", ip: req.ip ?? null, details: updates });
+  await logAudit({ storeId, userId: req.userId!, action: "update", entity: "product", entityId: productId, screen: "products", ip: req.ip ?? null, details: updates });
   res.json(serializeProduct(p));
 });
 
@@ -110,7 +110,7 @@ router.delete("/products/:productId", requireStore("admin", "manager"), async (r
   const storeId = req.activeStoreId!;
   const productId = req.params.productId as string;
   await db.delete(products).where(and(eq(products.id, productId), eq(products.storeId, storeId)));
-  await logAudit({ storeId, userId: req.user!.id, action: "delete", entity: "product", entityId: productId, screen: "products", ip: req.ip ?? null });
+  await logAudit({ storeId, userId: req.userId!, action: "delete", entity: "product", entityId: productId, screen: "products", ip: req.ip ?? null });
   res.status(204).end();
 });
 

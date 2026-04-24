@@ -59,7 +59,7 @@ router.post("/customers", requireStore("admin", "manager", "seller"), async (req
       notes: b.notes ?? null,
     })
     .returning();
-  await logAudit({ storeId, userId: req.user!.id, action: "create", entity: "customer", entityId: c.id, screen: "customers", ip: req.ip ?? null });
+  await logAudit({ storeId, userId: req.userId!, action: "create", entity: "customer", entityId: c.id, screen: "customers", ip: req.ip ?? null });
   res.json(serialize(c));
 });
 
@@ -110,7 +110,7 @@ router.put("/customers/:customerId", requireStore("admin", "manager", "seller"),
     res.status(404).json({ error: "Cliente não encontrado" });
     return;
   }
-  await logAudit({ storeId, userId: req.user!.id, action: "update", entity: "customer", entityId: customerId, screen: "customers", ip: req.ip ?? null });
+  await logAudit({ storeId, userId: req.userId!, action: "update", entity: "customer", entityId: customerId, screen: "customers", ip: req.ip ?? null });
   res.json(serialize(c));
 });
 
@@ -118,7 +118,7 @@ router.delete("/customers/:customerId", requireStore("admin", "manager"), async 
   const storeId = req.activeStoreId!;
   const customerId = req.params.customerId as string;
   await db.delete(customers).where(and(eq(customers.id, customerId), eq(customers.storeId, storeId)));
-  await logAudit({ storeId, userId: req.user!.id, action: "delete", entity: "customer", entityId: customerId, screen: "customers", ip: req.ip ?? null });
+  await logAudit({ storeId, userId: req.userId!, action: "delete", entity: "customer", entityId: customerId, screen: "customers", ip: req.ip ?? null });
   res.status(204).end();
 });
 

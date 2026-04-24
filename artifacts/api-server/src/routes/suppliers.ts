@@ -45,7 +45,7 @@ router.post("/suppliers", requireStore("admin", "manager", "stock"), async (req:
       productsSupplied: b.productsSupplied ?? null,
     })
     .returning();
-  await logAudit({ storeId, userId: req.user!.id, action: "create", entity: "supplier", entityId: s.id, screen: "suppliers", ip: req.ip ?? null });
+  await logAudit({ storeId, userId: req.userId!, action: "create", entity: "supplier", entityId: s.id, screen: "suppliers", ip: req.ip ?? null });
   res.json(serialize(s));
 });
 
@@ -64,7 +64,7 @@ router.put("/suppliers/:supplierId", requireStore("admin", "manager", "stock"), 
     res.status(404).json({ error: "Fornecedor não encontrado" });
     return;
   }
-  await logAudit({ storeId, userId: req.user!.id, action: "update", entity: "supplier", entityId: supplierId, screen: "suppliers", ip: req.ip ?? null });
+  await logAudit({ storeId, userId: req.userId!, action: "update", entity: "supplier", entityId: supplierId, screen: "suppliers", ip: req.ip ?? null });
   res.json(serialize(s));
 });
 
@@ -72,7 +72,7 @@ router.delete("/suppliers/:supplierId", requireStore("admin", "manager"), async 
   const storeId = req.activeStoreId!;
   const supplierId = req.params.supplierId as string;
   await db.delete(suppliers).where(and(eq(suppliers.id, supplierId), eq(suppliers.storeId, storeId)));
-  await logAudit({ storeId, userId: req.user!.id, action: "delete", entity: "supplier", entityId: supplierId, screen: "suppliers", ip: req.ip ?? null });
+  await logAudit({ storeId, userId: req.userId!, action: "delete", entity: "supplier", entityId: supplierId, screen: "suppliers", ip: req.ip ?? null });
   res.status(204).end();
 });
 

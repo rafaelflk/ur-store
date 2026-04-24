@@ -1,14 +1,15 @@
 import React, { createContext, useContext, useEffect } from "react";
-import { useAuth, AuthUser } from "@workspace/replit-auth-web";
+import { useUser, useAuth, useClerk } from "@clerk/react";
 import { useGetActiveStore, useListMyStores, getListMyStoresQueryKey, getGetActiveStoreQueryKey, ActiveStoreEnvelope, StoreMembership } from "@workspace/api-client-react";
 import { useLocation } from "wouter";
 
+type ClerkUser = ReturnType<typeof useUser>["user"];
+
 interface AppContextType {
-  user: AuthUser | null;
+  user: ClerkUser;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: () => void;
-  logout: () => void;
+  logout: () => Promise<void>;
   activeStore: ActiveStoreEnvelope["store"] | null;
   activeRole: ActiveStoreEnvelope["role"] | null;
   myStores: StoreMembership[];
@@ -18,8 +19,13 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user, isLoading: isAuthLoading, isAuthenticated, login, logout } = useAuth();
+  const { user, isLoaded: isUserLoaded } = useUser();
+  const { isSignedIn } = useAuth();
+  const { signOut } = useClerk();
   const [location, setLocation] = useLocation();
+
+  const isAuthenticated = !!isSignedIn;
+  const isAuthLoading = !isUserLoaded;
 
   const { data: activeStoreEnvelope, isLoading: isActiveStoreLoading } = useGetActiveStore({
     query: {
@@ -38,28 +44,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const isLoading = isAuthLoading;
   const isLoadingStore = isActiveStoreLoading || isMyStoresLoading;
 
-  // Navigation logic
   useEffect(() => {
     if (isLoading || isLoadingStore) return;
-
-    if (!isAuthenticated) {
-      if (location !== "/") {
-        setLocation("/");
-      }
-      return;
-    }
-
-    // Authenticated, check store
+    if (!isAuthenticated) return;
     if (myStores && myStores.length === 0) {
-      if (location !== "/onboarding") {
-        setLocation("/onboarding");
-      }
-    } else if (activeStoreEnvelope && !activeStoreEnvelope.store) {
-      // Has stores but no active one set, should probably happen rarely or we set one.
-      // If we are at onboarding, stay there. Otherwise, maybe go to onboarding to choose?
-      // Actually we will auto-redirect in AppShell if needed, or onboarding handles it.
+      if (location !== "/onboarding") setLocation("/onboarding");
     }
-  }, [isLoading, isLoadingStore, isAuthenticated, myStores, activeStoreEnvelope, location, setLocation]);
+  }, [isLoading, isLoadingStore, isAuthenticated, myStores, location, setLocation]);
+
+  const logout = async () => {
+    await signOut();
+  };
 
   return (
     <AppContext.Provider
@@ -67,7 +62,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         user,
         isLoading,
         isAuthenticated,
-        login,
         logout,
         activeStore: activeStoreEnvelope?.store || null,
         activeRole: activeStoreEnvelope?.role || null,

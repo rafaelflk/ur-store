@@ -170,8 +170,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="rounded-full">
                 <Avatar className="h-8 w-8">
-                  {user.profileImageUrl && <AvatarImage src={user.profileImageUrl} />}
-                  <AvatarFallback>{user.firstName?.charAt(0) || "U"}</AvatarFallback>
+                  {user.imageUrl && <AvatarImage src={user.imageUrl} />}
+                  <AvatarFallback>{user.firstName?.charAt(0) ?? "U"}</AvatarFallback>
                 </Avatar>
                 <span className="sr-only">Toggle user menu</span>
               </Button>

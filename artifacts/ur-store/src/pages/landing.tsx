@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@workspace/replit-auth-web";
+import { useAuth } from "@clerk/react";
 import { 
   ArrowRight, 
   BarChart3, 
@@ -18,7 +18,8 @@ import {
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 export default function Landing() {
-  const { login, isAuthenticated } = useAuth();
+  const { isSignedIn } = useAuth();
+  const isAuthenticated = !!isSignedIn;
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -44,9 +45,11 @@ export default function Landing() {
                 </Button>
               </Link>
             ) : (
-              <Button onClick={login}>
-                Entrar <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
+              <Link href="/sign-in">
+                <Button>
+                  Entrar <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+              </Link>
             )}
           </div>
         </div>
@@ -69,9 +72,11 @@ export default function Landing() {
                 Produtos, clientes, vendas, despesas e equipe — tudo em um só lugar. O Ur Store é o SaaS definitivo para lojistas brasileiros que buscam crescimento e organização.
               </p>
               <div className="flex flex-col sm:flex-row items-center gap-4 pt-4">
-                <Button size="lg" className="h-14 px-8 text-base w-full sm:w-auto" onClick={login}>
-                  Começar agora <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
+                <Link href="/sign-up">
+                  <Button size="lg" className="h-14 px-8 text-base w-full sm:w-auto">
+                    Começar agora <ArrowRight className="ml-2 h-5 w-5" />
+                  </Button>
+                </Link>
                 <Button size="lg" variant="outline" className="h-14 px-8 text-base w-full sm:w-auto">
                   Falar com especialista
                 </Button>
@@ -147,9 +152,11 @@ export default function Landing() {
                     </li>
                   ))}
                 </ul>
-                <Button className="mt-8" size="lg" onClick={login}>
-                  Criar minha conta
-                </Button>
+                <Link href="/sign-up">
+                  <Button className="mt-8" size="lg">
+                    Criar minha conta
+                  </Button>
+                </Link>
               </div>
               <div className="relative">
                 <img 
@@ -169,9 +176,11 @@ export default function Landing() {
             <p className="max-w-[600px] mx-auto text-lg text-muted-foreground mb-8">
               Junte-se a milhares de lojistas que estão modernizando sua gestão com o Ur Store.
             </p>
-            <Button size="lg" className="h-14 px-8 text-lg" onClick={login}>
-              Começar gratuitamente
-            </Button>
+            <Link href="/sign-up">
+              <Button size="lg" className="h-14 px-8 text-lg">
+                Começar gratuitamente
+              </Button>
+            </Link>
           </div>
         </section>
       </main>

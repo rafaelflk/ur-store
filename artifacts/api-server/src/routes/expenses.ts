@@ -45,7 +45,7 @@ router.post("/expenses", requireStore("admin", "manager", "finance"), async (req
       notes: b.notes ?? null,
     })
     .returning();
-  await logAudit({ storeId, userId: req.user!.id, action: "create", entity: "expense", entityId: e.id, screen: "expenses", ip: req.ip ?? null });
+  await logAudit({ storeId, userId: req.userId!, action: "create", entity: "expense", entityId: e.id, screen: "expenses", ip: req.ip ?? null });
   res.json(serialize(e));
 });
 
@@ -65,7 +65,7 @@ router.put("/expenses/:expenseId", requireStore("admin", "manager", "finance"), 
     res.status(404).json({ error: "Despesa não encontrada" });
     return;
   }
-  await logAudit({ storeId, userId: req.user!.id, action: "update", entity: "expense", entityId: expenseId, screen: "expenses", ip: req.ip ?? null });
+  await logAudit({ storeId, userId: req.userId!, action: "update", entity: "expense", entityId: expenseId, screen: "expenses", ip: req.ip ?? null });
   res.json(serialize(e));
 });
 
@@ -73,7 +73,7 @@ router.delete("/expenses/:expenseId", requireStore("admin", "manager", "finance"
   const storeId = req.activeStoreId!;
   const expenseId = req.params.expenseId as string;
   await db.delete(expenses).where(and(eq(expenses.id, expenseId), eq(expenses.storeId, storeId)));
-  await logAudit({ storeId, userId: req.user!.id, action: "delete", entity: "expense", entityId: expenseId, screen: "expenses", ip: req.ip ?? null });
+  await logAudit({ storeId, userId: req.userId!, action: "delete", entity: "expense", entityId: expenseId, screen: "expenses", ip: req.ip ?? null });
   res.status(204).end();
 });
 

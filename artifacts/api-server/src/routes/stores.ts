@@ -1,12 +1,12 @@
 import { Router, type IRouter, type Request, type Response } from "express";
-import { db, stores, storeMembers, storeJoinRequests, userPreferences, usersTable } from "@workspace/db";
-import { and, desc, eq, or } from "drizzle-orm";
+import { db, stores, storeMembers, storeJoinRequests, userPreferences } from "@workspace/db";
+import { and, desc, eq } from "drizzle-orm";
 import { getActiveStoreFor, logAudit, requireAuth, requireStore, genStoreCode } from "../lib/storeContext";
 
 const router: IRouter = Router();
 
 router.get("/stores", requireAuth, async (req: Request, res: Response) => {
-  const userId = req.user!.id;
+  const userId = req.userId!;
   const rows = await db
     .select({
       store: stores,
@@ -21,7 +21,7 @@ router.get("/stores", requireAuth, async (req: Request, res: Response) => {
 });
 
 router.post("/stores", requireAuth, async (req: Request, res: Response) => {
-  const userId = req.user!.id;
+  const userId = req.userId!;
   const { name, address, phone, whatsapp, instagram, hours, primaryColor } = req.body ?? {};
   if (!name || typeof name !== "string") {
     res.status(400).json({ error: "Nome é obrigatório" });
@@ -44,7 +44,7 @@ router.post("/stores", requireAuth, async (req: Request, res: Response) => {
       instagram: instagram ?? null,
       hours: hours ?? null,
       primaryColor: primaryColor ?? null,
-      ownerEmail: req.user!.email ?? null,
+      ownerEmail: null,
       ownerUserId: userId,
     })
     .returning();
@@ -58,7 +58,7 @@ router.post("/stores", requireAuth, async (req: Request, res: Response) => {
 });
 
 router.get("/stores/active", requireAuth, async (req: Request, res: Response) => {
-  const ctx = await getActiveStoreFor(req.user!.id);
+  const ctx = await getActiveStoreFor(req.userId!);
   if (!ctx) {
     res.json({ store: null, role: null });
     return;
@@ -67,7 +67,7 @@ router.get("/stores/active", requireAuth, async (req: Request, res: Response) =>
 });
 
 router.put("/stores/active", requireAuth, async (req: Request, res: Response) => {
-  const userId = req.user!.id;
+  const userId = req.userId!;
   const { storeId } = req.body ?? {};
   if (!storeId) {
     res.status(400).json({ error: "storeId obrigatório" });
@@ -89,7 +89,7 @@ router.put("/stores/active", requireAuth, async (req: Request, res: Response) =>
 });
 
 router.post("/stores/join-requests", requireAuth, async (req: Request, res: Response) => {
-  const userId = req.user!.id;
+  const userId = req.userId!;
   const { code, ownerEmail } = req.body ?? {};
   if (!code && !ownerEmail) {
     res.status(400).json({ error: "Informe código ou e-mail do dono" });
@@ -144,27 +144,26 @@ router.put("/stores/current", requireStore("admin"), async (req: Request, res: R
     return;
   }
   const [store] = await db.update(stores).set(updates).where(eq(stores.id, storeId)).returning();
-  await logAudit({ storeId, userId: req.user!.id, action: "update", entity: "store", entityId: storeId, screen: "settings", ip: req.ip ?? null, details: updates });
+  await logAudit({ storeId, userId: req.userId!, action: "update", entity: "store", entityId: storeId, screen: "settings", ip: req.ip ?? null, details: updates });
   res.json({ ...store, createdAt: store.createdAt.toISOString() });
 });
 
 router.get("/stores/current/join-requests", requireStore("admin"), async (req: Request, res: Response) => {
   const storeId = req.activeStoreId!;
   const rows = await db
-    .select({ req: storeJoinRequests, user: usersTable })
+    .select()
     .from(storeJoinRequests)
-    .leftJoin(usersTable, eq(usersTable.id, storeJoinRequests.userId))
     .where(and(eq(storeJoinRequests.storeId, storeId), eq(storeJoinRequests.status, "pending")))
     .orderBy(desc(storeJoinRequests.createdAt));
   res.json(
     rows.map((r) => ({
-      id: r.req.id,
-      storeId: r.req.storeId,
-      userId: r.req.userId,
-      userEmail: r.user?.email ?? null,
-      userName: r.user ? `${r.user.firstName ?? ""} ${r.user.lastName ?? ""}`.trim() || null : null,
-      status: r.req.status,
-      createdAt: r.req.createdAt.toISOString(),
+      id: r.id,
+      storeId: r.storeId,
+      userId: r.userId,
+      userEmail: null,
+      userName: null,
+      status: r.status,
+      createdAt: r.createdAt.toISOString(),
     })),
   );
 });
@@ -190,7 +189,7 @@ router.post("/stores/current/join-requests/:requestId", requireStore("admin"), a
   } else {
     await db.update(storeJoinRequests).set({ status: "rejected" }).where(eq(storeJoinRequests.id, requestId));
   }
-  await logAudit({ storeId, userId: req.user!.id, action: `join_request_${action}`, entity: "join_request", entityId: requestId, screen: "team", ip: req.ip ?? null });
+  await logAudit({ storeId, userId: req.userId!, action: `join_request_${action}`, entity: "join_request", entityId: requestId, screen: "team", ip: req.ip ?? null });
   res.json({ success: true });
 });
 

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useLocation } from "wouter";
-import { useAuth } from "@workspace/replit-auth-web";
+import { useUser, useClerk } from "@clerk/react";
 import { useCreateStore, useRequestJoinStore, useListMyStores } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,9 @@ import { Store, LogOut, ArrowRight, CheckCircle2 } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 export default function Onboarding() {
-  const { user, logout } = useAuth();
+  const { user } = useUser();
+  const { signOut } = useClerk();
+  const logout = () => signOut();
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
   const createStoreMutation = useCreateStore();

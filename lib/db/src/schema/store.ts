@@ -9,7 +9,6 @@ import {
   index,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
-import { usersTable } from "./auth";
 
 const cuid = () => sql`gen_random_uuid()::text`;
 
@@ -18,7 +17,7 @@ export const stores = pgTable("stores", {
   name: text("name").notNull(),
   code: text("code").notNull().unique(),
   ownerEmail: text("owner_email"),
-  ownerUserId: text("owner_user_id").references(() => usersTable.id, { onDelete: "set null" }),
+  ownerUserId: text("owner_user_id"),
   logoUrl: text("logo_url"),
   address: text("address"),
   phone: text("phone"),
@@ -35,7 +34,7 @@ export const storeMembers = pgTable(
   {
     id: text("id").primaryKey().default(cuid()),
     storeId: text("store_id").notNull().references(() => stores.id, { onDelete: "cascade" }),
-    userId: text("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull(),
     role: text("role").notNull().default("seller"),
     status: text("status").notNull().default("active"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -46,13 +45,13 @@ export const storeMembers = pgTable(
 export const storeJoinRequests = pgTable("store_join_requests", {
   id: text("id").primaryKey().default(cuid()),
   storeId: text("store_id").notNull().references(() => stores.id, { onDelete: "cascade" }),
-  userId: text("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull(),
   status: text("status").notNull().default("pending"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
 export const userPreferences = pgTable("user_preferences", {
-  userId: text("user_id").primaryKey().references(() => usersTable.id, { onDelete: "cascade" }),
+  userId: text("user_id").primaryKey(),
   activeStoreId: text("active_store_id").references(() => stores.id, { onDelete: "set null" }),
 });
 
@@ -105,7 +104,7 @@ export const sales = pgTable("sales", {
   id: text("id").primaryKey().default(cuid()),
   storeId: text("store_id").notNull().references(() => stores.id, { onDelete: "cascade" }),
   customerId: text("customer_id").references(() => customers.id, { onDelete: "set null" }),
-  sellerId: text("seller_id").references(() => usersTable.id, { onDelete: "set null" }),
+  sellerId: text("seller_id"),
   subtotal: numeric("subtotal", { precision: 12, scale: 2 }).default("0").notNull(),
   discount: numeric("discount", { precision: 12, scale: 2 }).default("0").notNull(),
   total: numeric("total", { precision: 12, scale: 2 }).default("0").notNull(),
@@ -141,7 +140,7 @@ export const expenses = pgTable("expenses", {
 export const auditLogs = pgTable("audit_logs", {
   id: text("id").primaryKey().default(cuid()),
   storeId: text("store_id").notNull().references(() => stores.id, { onDelete: "cascade" }),
-  userId: text("user_id").references(() => usersTable.id, { onDelete: "set null" }),
+  userId: text("user_id"),
   action: text("action").notNull(),
   entity: text("entity").notNull(),
   entityId: text("entity_id"),

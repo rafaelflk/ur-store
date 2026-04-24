@@ -8,7 +8,6 @@ servers:
     description: Base API path
 tags:
   - name: health
-  - name: Auth
   - name: Stores
   - name: Members
   - name: Products
@@ -31,95 +30,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
-
-  /auth/user:
-    get:
-      tags: [Auth]
-      operationId: getCurrentAuthUser
-      summary: Get the currently authenticated user
-      parameters:
-        - $ref: '#/components/parameters/AuthorizationSessionHeader'
-        - $ref: '#/components/parameters/SessionCookie'
-      responses:
-        '200':
-          description: ok
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AuthUserEnvelope'
-  /login:
-    get:
-      tags: [Auth]
-      operationId: beginBrowserLogin
-      parameters:
-        - name: returnTo
-          in: query
-          required: false
-          schema: { type: string }
-      responses:
-        '302': { description: redirect }
-  /callback:
-    get:
-      tags: [Auth]
-      operationId: handleBrowserLoginCallback
-      parameters:
-        - name: code
-          in: query
-          required: false
-          schema: { type: string }
-        - name: state
-          in: query
-          required: false
-          schema: { type: string }
-        - name: iss
-          in: query
-          required: false
-          schema: { type: string, format: uri }
-      responses:
-        '302': { description: redirect }
-  /logout:
-    get:
-      tags: [Auth]
-      operationId: logoutBrowserSession
-      parameters:
-        - $ref: '#/components/parameters/AuthorizationSessionHeader'
-        - $ref: '#/components/parameters/SessionCookie'
-      responses:
-        '302': { description: redirect }
-  /mobile-auth/token-exchange:
-    post:
-      tags: [Auth]
-      operationId: exchangeMobileAuthorizationCode
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/MobileTokenExchangeRequest' }
-      responses:
-        '200':
-          description: ok
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/MobileTokenExchangeSuccess' }
-        '400':
-          description: bad
-          content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } }
-        '401':
-          description: bad
-          content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } }
-        '500':
-          description: bad
-          content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } }
-  /mobile-auth/logout:
-    post:
-      tags: [Auth]
-      operationId: logoutMobileSession
-      parameters:
-        - $ref: '#/components/parameters/AuthorizationSessionHeader'
-      responses:
-        '200':
-          description: ok
-          content: { application/json: { schema: { $ref: '#/components/schemas/LogoutSuccess' } } }
 
   /stores:
     get:
@@ -631,17 +541,6 @@ paths:
                 items: { $ref: '#/components/schemas/AuditLog' }
 
 components:
-  parameters:
-    AuthorizationSessionHeader:
-      name: Authorization
-      in: header
-      required: false
-      schema: { type: string }
-    SessionCookie:
-      name: sid
-      in: cookie
-      required: false
-      schema: { type: string }
   schemas:
     HealthStatus:
       type: object
@@ -665,42 +564,6 @@ components:
       properties:
         status: { type: string, enum: [pending, paid, cancelled] }
 
-    AuthUser:
-      type: object
-      required: [id, email, firstName, lastName, profileImageUrl]
-      properties:
-        id: { type: string }
-        email: { type: [string, 'null'], format: email }
-        firstName: { type: [string, 'null'] }
-        lastName: { type: [string, 'null'] }
-        profileImageUrl: { type: [string, 'null'] }
-    AuthUserEnvelope:
-      type: object
-      required: [user]
-      properties:
-        user:
-          oneOf:
-            - $ref: '#/components/schemas/AuthUser'
-            - type: 'null'
-    MobileTokenExchangeRequest:
-      type: object
-      required: [code, code_verifier, redirect_uri, state]
-      properties:
-        code: { type: string, minLength: 1 }
-        code_verifier: { type: string, minLength: 1 }
-        redirect_uri: { type: string, minLength: 1, format: uri }
-        state: { type: string, minLength: 1 }
-        nonce: { type: string, minLength: 1 }
-    MobileTokenExchangeSuccess:
-      type: object
-      required: [token]
-      properties:
-        token: { type: string }
-    LogoutSuccess:
-      type: object
-      required: [success]
-      properties:
-        success: { type: boolean, const: true }
     ErrorEnvelope:
       type: object
       required: [error]

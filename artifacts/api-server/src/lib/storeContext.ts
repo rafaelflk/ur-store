@@ -1,4 +1,5 @@
 import { type Request, type Response, type NextFunction } from "express";
+import { getAuth } from "@clerk/express";
 import { db, stores, storeMembers, userPreferences } from "@workspace/db";
 import { and, eq } from "drizzle-orm";
 
@@ -7,6 +8,7 @@ export type Role = "admin" | "manager" | "seller" | "finance" | "stock";
 declare global {
   namespace Express {
     interface Request {
+      userId?: string;
       activeStoreId?: string;
       activeRole?: Role;
     }
@@ -14,10 +16,13 @@ declare global {
 }
 
 export function requireAuth(req: Request, res: Response, next: NextFunction) {
-  if (!req.isAuthenticated()) {
+  const auth = getAuth(req);
+  const userId = (auth?.sessionClaims?.userId as string | undefined) || auth?.userId;
+  if (!userId) {
     res.status(401).json({ error: "Não autenticado" });
     return;
   }
+  req.userId = userId;
   next();
 }
 
@@ -39,11 +44,14 @@ export async function getActiveStoreFor(userId: string) {
 
 export function requireStore(...allowed: Role[]) {
   return async (req: Request, res: Response, next: NextFunction) => {
-    if (!req.isAuthenticated()) {
+    const auth = getAuth(req);
+    const userId = (auth?.sessionClaims?.userId as string | undefined) || auth?.userId;
+    if (!userId) {
       res.status(401).json({ error: "Não autenticado" });
       return;
     }
-    const ctx = await getActiveStoreFor(req.user.id);
+    req.userId = userId;
+    const ctx = await getActiveStoreFor(userId);
     if (!ctx) {
       res.status(403).json({ error: "Nenhuma loja ativa" });
       return;

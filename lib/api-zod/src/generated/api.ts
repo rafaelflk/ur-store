@@ -15,60 +15,6 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
- * @summary Get the currently authenticated user
- */
-export const GetCurrentAuthUserHeader = zod.object({
-  Authorization: zod.string().optional(),
-});
-
-export const GetCurrentAuthUserResponse = zod.object({
-  user: zod.union([
-    zod.object({
-      id: zod.string(),
-      email: zod.string().email().nullable(),
-      firstName: zod.string().nullable(),
-      lastName: zod.string().nullable(),
-      profileImageUrl: zod.string().nullable(),
-    }),
-    zod.null(),
-  ]),
-});
-
-export const BeginBrowserLoginQueryParams = zod.object({
-  returnTo: zod.coerce.string().optional(),
-});
-
-export const HandleBrowserLoginCallbackQueryParams = zod.object({
-  code: zod.coerce.string().optional(),
-  state: zod.coerce.string().optional(),
-  iss: zod.coerce.string().url().optional(),
-});
-
-export const LogoutBrowserSessionHeader = zod.object({
-  Authorization: zod.string().optional(),
-});
-
-export const ExchangeMobileAuthorizationCodeBody = zod.object({
-  code: zod.string().min(1),
-  code_verifier: zod.string().min(1),
-  redirect_uri: zod.string().url().min(1),
-  state: zod.string().min(1),
-  nonce: zod.string().min(1).optional(),
-});
-
-export const ExchangeMobileAuthorizationCodeResponse = zod.object({
-  token: zod.string(),
-});
-
-export const LogoutMobileSessionHeader = zod.object({
-  Authorization: zod.string().optional(),
-});
-
-export const LogoutMobileSessionResponse = zod.object({
-  success: zod.boolean(),
-});
-
-/**
  * @summary List stores the current user belongs to
  */
 export const ListMyStoresResponseItem = zod.object({
