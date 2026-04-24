@@ -12,11 +12,11 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { DataTable } from "@/components/ui/data-table";
 import { Button } from "@/components/ui/button";
-import { Plus, Edit, Trash2, Package } from "lucide-react";
+import { Plus, Edit, Trash2, Package, Search } from "lucide-react";
 import { formatCurrency } from "@/lib/formatters";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
-import { useForm } from "react-hook-form";
+import { useForm, useController } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -25,6 +25,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ImageUpload } from "@/components/ui/image-upload";
 
 const productSchema = z.object({
   name: z.string().min(1, "Nome é obrigatório"),
@@ -36,7 +37,7 @@ const productSchema = z.object({
   price: z.coerce.number().min(0, "Preço deve ser maior ou igual a 0"),
   stock: z.coerce.number().min(0).optional(),
   minStock: z.coerce.number().min(0).optional(),
-  imageUrl: z.string().url("URL inválida").optional().or(z.literal("")),
+  imageUrl: z.string().optional().nullable(),
   description: z.string().optional(),
   active: z.boolean().default(true),
 });
@@ -50,6 +51,7 @@ export default function Products() {
 
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [search, setSearch] = useState("");
 
   const { data: products, isLoading } = useListProducts({
     query: { enabled: !!storeId, queryKey: getListProductsQueryKey() }
@@ -124,6 +126,12 @@ export default function Products() {
       toast.error("Erro ao excluir produto");
     }
   };
+
+  const filtered = (products || []).filter((p) => {
+    if (!search.trim()) return true;
+    const q = search.toLowerCase();
+    return p.name.toLowerCase().includes(q) || (p.sku || "").toLowerCase().includes(q) || (p.category || "").toLowerCase().includes(q);
+  });
 
   const columns = [
     {
@@ -204,8 +212,18 @@ export default function Products() {
         </Button>
       </div>
 
+      <div className="relative w-full max-w-sm">
+        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Buscar por nome, SKU, categoria..."
+          className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 pl-8 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        />
+      </div>
+
       <DataTable
-        data={products}
+        data={filtered}
         columns={columns}
         isLoading={isLoading}
         emptyTitle="Nenhum produto cadastrado"
@@ -324,8 +342,14 @@ export default function Products() {
                   name="imageUrl"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>URL da Imagem</FormLabel>
-                      <FormControl><Input placeholder="https://..." {...field} /></FormControl>
+                      <FormLabel>Foto do Produto</FormLabel>
+                      <FormControl>
+                        <ImageUpload
+                          value={field.value ?? null}
+                          onChange={field.onChange}
+                          label="Foto do Produto"
+                        />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}

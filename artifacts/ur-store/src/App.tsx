@@ -19,6 +19,7 @@ import Suppliers from "@/pages/suppliers";
 import Expenses from "@/pages/expenses";
 import Team from "@/pages/team";
 import Settings from "@/pages/settings";
+import Profile from "@/pages/profile";
 import Logs from "@/pages/logs";
 import Sales from "@/pages/sales";
 import SaleDetail from "@/pages/sale-detail";
@@ -159,6 +160,7 @@ function Router() {
       <Route path="/reports" component={Reports} />
       <Route path="/team" component={Team} />
       <Route path="/settings" component={Settings} />
+      <Route path="/profile" component={Profile} />
       <Route path="/logs" component={Logs} />
       <Route component={NotFound} />
     </Switch>

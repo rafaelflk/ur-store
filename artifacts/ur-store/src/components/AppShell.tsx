@@ -26,10 +26,12 @@ import {
   Shield,
   Store,
   FileSpreadsheet,
+  UserCircle,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
 import { useSetActiveStore } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { GlobalSearch } from "./GlobalSearch";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["admin", "manager", "seller", "finance", "stock"] },
@@ -135,7 +137,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <NavLinks className="mt-4" onClick={() => setMobileMenuOpen(false)} />
             </SheetContent>
           </Sheet>
-          <div className="w-full flex-1">
+          <div className="w-full flex-1 flex items-center gap-3">
+            <GlobalSearch />
             {/* Store Switcher */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -179,7 +182,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={logout}>Sair</DropdownMenuItem>
+              <Link href="/profile">
+                <DropdownMenuItem className="cursor-pointer">
+                  <UserCircle className="mr-2 h-4 w-4" /> Meu Perfil
+                </DropdownMenuItem>
+              </Link>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={logout}>
+                <LogOut className="mr-2 h-4 w-4" /> Sair
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </header>

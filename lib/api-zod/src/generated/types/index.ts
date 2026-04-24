@@ -55,3 +55,5 @@ export * from "./updateMemberInputStatus";
 export * from "./updateSaleStatusPayload";
 export * from "./updateSaleStatusPayloadStatus";
 export * from "./updateStoreInput";
+export * from "./uploadUrlRequest";
+export * from "./uploadUrlResponse";

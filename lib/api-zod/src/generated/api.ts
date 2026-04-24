@@ -174,6 +174,34 @@ export const ResolveJoinRequestResponse = zod.object({
   createdAt: zod.string(),
 });
 
+/**
+ * @summary Delete a store (admin only)
+ */
+export const DeleteStoreParams = zod.object({
+  storeId: zod.coerce.string(),
+});
+
+/**
+ * @summary Request a presigned URL for file upload
+ */
+export const RequestUploadUrlBody = zod.object({
+  name: zod.string(),
+  size: zod.number(),
+  contentType: zod.string(),
+});
+
+export const RequestUploadUrlResponse = zod.object({
+  uploadURL: zod.string(),
+  objectPath: zod.string(),
+});
+
+/**
+ * @summary Serve a stored object
+ */
+export const GetStorageObjectParams = zod.object({
+  objectPath: zod.coerce.string(),
+});
+
 export const ListMembersResponseItem = zod.object({
   id: zod.string(),
   userId: zod.string(),

@@ -17,6 +17,7 @@ tags:
   - name: Expenses
   - name: Dashboard
   - name: Logs
+  - name: Storage
 paths:
   /healthz:
     get:
@@ -148,6 +149,45 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/JoinRequest' }
+
+  /stores/{storeId}:
+    delete:
+      tags: [Stores]
+      operationId: deleteStore
+      summary: Delete a store (admin only)
+      parameters:
+        - { name: storeId, in: path, required: true, schema: { type: string } }
+      responses:
+        '204':
+          description: Store deleted
+
+  /storage/uploads/request-url:
+    post:
+      tags: [Storage]
+      operationId: requestUploadUrl
+      summary: Request a presigned URL for file upload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UploadUrlRequest' }
+      responses:
+        '200':
+          description: Presigned upload URL generated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UploadUrlResponse' }
+
+  /storage/objects/{objectPath}:
+    get:
+      tags: [Storage]
+      operationId: getStorageObject
+      summary: Serve a stored object
+      parameters:
+        - { name: objectPath, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Object content
 
   /members:
     get:
@@ -877,3 +917,18 @@ components:
         ip: { type: [string, 'null'] }
         details: { type: [string, 'null'] }
         createdAt: { type: string }
+
+    UploadUrlRequest:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name: { type: string }
+        size: { type: integer }
+        contentType: { type: string }
+
+    UploadUrlResponse:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL: { type: string }
+        objectPath: { type: string }

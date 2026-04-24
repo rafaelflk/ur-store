@@ -12,7 +12,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { DataTable } from "@/components/ui/data-table";
 import { Button } from "@/components/ui/button";
-import { Plus, Edit, Trash2 } from "lucide-react";
+import { Plus, Edit, Trash2, Search } from "lucide-react";
 import { maskCPF_CNPJ, maskPhone } from "@/lib/formatters";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { useForm } from "react-hook-form";
@@ -44,6 +44,7 @@ export default function Suppliers() {
 
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [editingSupplier, setEditingSupplier] = useState<Supplier | null>(null);
+  const [search, setSearch] = useState("");
 
   const { data: suppliers, isLoading } = useListSuppliers({
     query: { enabled: !!storeId, queryKey: getListSuppliersQueryKey() }
@@ -106,6 +107,17 @@ export default function Suppliers() {
     }
   };
 
+  const filtered = (suppliers || []).filter((s) => {
+    if (!search.trim()) return true;
+    const q = search.toLowerCase();
+    return (
+      s.name.toLowerCase().includes(q) ||
+      (s.tradeName || "").toLowerCase().includes(q) ||
+      (s.email || "").toLowerCase().includes(q) ||
+      (s.document || "").includes(q)
+    );
+  });
+
   const columns = [
     {
       header: "Fornecedor",
@@ -166,8 +178,18 @@ export default function Suppliers() {
         </Button>
       </div>
 
+      <div className="relative w-full max-w-sm">
+        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Buscar por nome, e-mail, CNPJ..."
+          className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 pl-8 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        />
+      </div>
+
       <DataTable
-        data={suppliers}
+        data={filtered}
         columns={columns}
         isLoading={isLoading}
         emptyTitle="Nenhum fornecedor cadastrado"

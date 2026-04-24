@@ -57,6 +57,26 @@ router.post("/stores", requireAuth, async (req: Request, res: Response) => {
   res.json({ ...store, createdAt: store.createdAt.toISOString() });
 });
 
+router.delete("/stores/:storeId", requireAuth, async (req: Request, res: Response) => {
+  const userId = req.userId!;
+  const { storeId } = req.params;
+  const [member] = await db
+    .select()
+    .from(storeMembers)
+    .where(and(eq(storeMembers.storeId, storeId), eq(storeMembers.userId, userId)));
+  if (!member || member.role !== "admin") {
+    res.status(403).json({ error: "Apenas administradores podem excluir a loja" });
+    return;
+  }
+  const [store] = await db.select().from(stores).where(eq(stores.id, storeId));
+  if (!store) {
+    res.status(404).json({ error: "Loja não encontrada" });
+    return;
+  }
+  await db.delete(stores).where(eq(stores.id, storeId));
+  res.status(204).end();
+});
+
 router.get("/stores/active", requireAuth, async (req: Request, res: Response) => {
   const ctx = await getActiveStoreFor(req.userId!);
   if (!ctx) {

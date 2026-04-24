@@ -521,3 +521,14 @@ export interface AuditLog {
   details?: string | null;
   createdAt: string;
 }
+
+export interface UploadUrlRequest {
+  name: string;
+  size: number;
+  contentType: string;
+}
+
+export interface UploadUrlResponse {
+  uploadURL: string;
+  objectPath: string;
+}

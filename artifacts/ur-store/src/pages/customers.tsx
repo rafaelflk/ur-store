@@ -12,7 +12,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { DataTable } from "@/components/ui/data-table";
 import { Button } from "@/components/ui/button";
-import { Plus, Edit, Trash2, Eye } from "lucide-react";
+import { Plus, Edit, Trash2, Eye, Search } from "lucide-react";
 import { formatCurrency, maskCPF_CNPJ, maskPhone } from "@/lib/formatters";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { useForm } from "react-hook-form";
@@ -28,6 +28,7 @@ import { Link } from "wouter";
 
 const customerSchema = z.object({
   name: z.string().min(1, "Nome é obrigatório"),
+  birthDate: z.string().optional(),
   document: z.string().optional(),
   phone: z.string().optional(),
   whatsapp: z.string().optional(),
@@ -45,6 +46,7 @@ export default function Customers() {
 
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
+  const [search, setSearch] = useState("");
 
   const { data: customers, isLoading } = useListCustomers({
     query: { enabled: !!storeId, queryKey: getListCustomersQueryKey() }
@@ -57,13 +59,13 @@ export default function Customers() {
   const form = useForm<CustomerFormValues>({
     resolver: zodResolver(customerSchema),
     defaultValues: {
-      name: "", document: "", phone: "", whatsapp: "", email: "", address: "", notes: ""
+      name: "", birthDate: "", document: "", phone: "", whatsapp: "", email: "", address: "", notes: ""
     }
   });
 
   const openCreate = () => {
     setEditingCustomer(null);
-    form.reset({ name: "", document: "", phone: "", whatsapp: "", email: "", address: "", notes: "" });
+    form.reset({ name: "", birthDate: "", document: "", phone: "", whatsapp: "", email: "", address: "", notes: "" });
     setIsSheetOpen(true);
   };
 
@@ -71,6 +73,7 @@ export default function Customers() {
     setEditingCustomer(customer);
     form.reset({
       name: customer.name,
+      birthDate: customer.birthDate || "",
       document: customer.document || "",
       phone: customer.phone || "",
       whatsapp: customer.whatsapp || "",
@@ -106,6 +109,17 @@ export default function Customers() {
       toast.error("Erro ao excluir cliente");
     }
   };
+
+  const filtered = (customers || []).filter((c) => {
+    if (!search.trim()) return true;
+    const q = search.toLowerCase();
+    return (
+      c.name.toLowerCase().includes(q) ||
+      (c.email || "").toLowerCase().includes(q) ||
+      (c.phone || "").includes(q) ||
+      (c.document || "").includes(q)
+    );
+  });
 
   const columns = [
     {
@@ -167,8 +181,18 @@ export default function Customers() {
         </Button>
       </div>
 
+      <div className="relative w-full max-w-sm">
+        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Buscar por nome, e-mail, telefone..."
+          className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 pl-8 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        />
+      </div>
+
       <DataTable
-        data={customers}
+        data={filtered}
         columns={columns}
         isLoading={isLoading}
         emptyTitle="Nenhum cliente cadastrado"
@@ -195,6 +219,17 @@ export default function Customers() {
                     <FormItem>
                       <FormLabel>Nome Completo *</FormLabel>
                       <FormControl><Input {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="birthDate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Data de Nascimento</FormLabel>
+                      <FormControl><Input type="date" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
