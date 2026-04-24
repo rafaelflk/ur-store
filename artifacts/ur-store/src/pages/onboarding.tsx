@@ -54,6 +54,13 @@ export default function Onboarding() {
   const [joinSuccess, setJoinSuccess] = useState(false);
   const [joinOpen, setJoinOpen] = useState(false);
 
+  // In no-store mode, auto-open the create section once data is ready
+  React.useEffect(() => {
+    if (!isLoadingStores && myStores && myStores.length === 0) {
+      setCreateOpen(true);
+    }
+  }, [isLoadingStores, myStores]);
+
   // Selecting a store (loading indicator)
   const [selectingStoreId, setSelectingStoreId] = useState<string | null>(null);
 
