@@ -1,7 +1,13 @@
 import React, { useState } from "react";
 import { useLocation } from "wouter";
 import { useUser, useClerk } from "@clerk/react";
-import { useCreateStore, useRequestJoinStore, useListMyStores } from "@workspace/api-client-react";
+import {
+  useCreateStore,
+  useRequestJoinStore,
+  useListMyStores,
+  getListMyStoresQueryKey,
+  getGetActiveStoreQueryKey,
+} from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,15 +38,14 @@ export default function Onboarding() {
   const handleCreateStore = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!storeName) return;
-    
+
     try {
-      await createStoreMutation.mutateAsync({
-        data: {
-          name: storeName
-        }
-      });
+      await createStoreMutation.mutateAsync({ data: { name: storeName } });
       toast.success("Loja criada com sucesso!");
-      queryClient.invalidateQueries({ queryKey: ["/api/stores"] });
+      await Promise.all([
+        queryClient.refetchQueries({ queryKey: getListMyStoresQueryKey() }),
+        queryClient.refetchQueries({ queryKey: getGetActiveStoreQueryKey() }),
+      ]);
       setLocation("/dashboard");
     } catch (error) {
       toast.error("Erro ao criar loja.");
