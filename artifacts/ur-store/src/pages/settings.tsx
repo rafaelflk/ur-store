@@ -257,24 +257,24 @@ export default function Settings() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            {(myStores || []).map((store) => {
-              const isActive = store.id === storeId;
+            {(myStores || []).map((ms) => {
+              const isActive = ms.store.id === storeId;
               return (
-                <div key={store.id} className="flex items-center justify-between rounded-lg border p-4">
+                <div key={ms.store.id} className="flex items-center justify-between rounded-lg border p-4">
                   <div className="flex items-center gap-3">
                     <StoreIcon className="h-5 w-5 text-muted-foreground" />
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-medium">{store.name}</span>
+                        <span className="font-medium">{ms.store.name}</span>
                         {isActive && <Badge variant="secondary">Ativa</Badge>}
                       </div>
-                      <div className="text-xs text-muted-foreground">Código: {store.code}</div>
+                      <div className="text-xs text-muted-foreground">Código: {ms.store.code}</div>
                     </div>
                   </div>
                   <ConfirmDialog
-                    title={`Excluir ${store.name}?`}
+                    title={`Excluir ${ms.store.name}?`}
                     description="Esta ação é irreversível. Todos os dados desta loja (produtos, clientes, vendas, etc.) serão permanentemente excluídos."
-                    onConfirm={() => handleDeleteStore(store.id)}
+                    onConfirm={() => handleDeleteStore(ms.store.id)}
                     destructive
                   >
                     <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive">

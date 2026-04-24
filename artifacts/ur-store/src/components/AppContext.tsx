@@ -47,10 +47,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     if (isLoading || isLoadingStore) return;
     if (!isAuthenticated) return;
+    // No stores at all → must create or join one
     if (myStores && myStores.length === 0) {
       if (location !== "/onboarding") setLocation("/onboarding");
+      return;
     }
-  }, [isLoading, isLoadingStore, isAuthenticated, myStores, location, setLocation]);
+    // Has stores but no active store selected → pick one
+    if (myStores && myStores.length > 0 && !activeStoreEnvelope?.store) {
+      if (location !== "/onboarding") setLocation("/onboarding");
+    }
+  }, [isLoading, isLoadingStore, isAuthenticated, myStores, activeStoreEnvelope, location, setLocation]);
 
   const logout = async () => {
     await signOut();
