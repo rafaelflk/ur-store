@@ -29,8 +29,9 @@ export default function Profile() {
               borderRadius: "0.75rem",
             },
             elements: {
-              rootBox: "w-full",
-              card: "!shadow-none !bg-white border border-slate-200 rounded-xl overflow-hidden",
+              rootBox: "w-full !max-w-full",
+              cardBox: "!w-full !max-w-full",
+              card: "!shadow-none !bg-white border border-slate-200 rounded-xl overflow-hidden !w-full !max-w-full",
               navbar: "!bg-slate-50 border-r border-slate-200",
               navbarButton: "!text-slate-700 hover:!bg-slate-100",
               navbarButtonIcon: "!text-slate-500",
