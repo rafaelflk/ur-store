@@ -67,7 +67,7 @@ const clerkAppearance = {
   },
   elements: {
     rootBox: "flex justify-center w-full",
-    cardBox: "bg-white rounded-2xl w-[440px] max-w-full overflow-hidden shadow-2xl border border-slate-200",
+    cardBox: "bg-white dark:bg-slate-900 rounded-2xl w-[440px] max-w-full overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-700",
     card: "!shadow-none !border-0 !bg-transparent !rounded-none",
     footer: "!shadow-none !border-0 !bg-transparent !rounded-none",
     headerTitle: "text-slate-900 font-bold text-xl",
