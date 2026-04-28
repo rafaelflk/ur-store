@@ -4,7 +4,8 @@ import { useAppContext } from "@/components/AppContext";
 import { 
   useGetSale, 
   getGetSaleQueryKey,
-  useUpdateSaleStatus
+  useUpdateSaleStatus,
+  usePayInstallment
 } from "@workspace/api-client-react";
 import { useRoute, Link } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -36,6 +37,17 @@ export default function SaleDetail() {
   });
 
   const updateStatus = useUpdateSaleStatus();
+  const payInstallment = usePayInstallment();
+
+  const handlePayInstallment = async () => {
+    try {
+      await payInstallment.mutateAsync({ saleId });
+      toast.success("Parcela marcada como paga");
+      queryClient.invalidateQueries({ queryKey: getGetSaleQueryKey(saleId) });
+    } catch (e) {
+      toast.error("Erro ao registrar pagamento da parcela");
+    }
+  };
 
   const handleStatusUpdate = async (status: "paid" | "cancelled") => {
     try {
@@ -213,6 +225,63 @@ export default function SaleDetail() {
                 </div>
               </CardFooter>
             </Card>
+
+            {sale.paymentMethod === "term" && sale.installments && sale.installments > 1 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Parcelas</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="rounded-md border">
+                    <table className="w-full text-sm text-left">
+                      <thead className="bg-muted text-muted-foreground">
+                        <tr>
+                          <th className="px-4 py-3 font-medium">Parcela</th>
+                          <th className="px-4 py-3 font-medium text-right">Valor</th>
+                          <th className="px-4 py-3 font-medium text-center">Status</th>
+                          <th className="px-4 py-3 font-medium text-right"></th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y">
+                        {Array.from({ length: sale.installments }, (_, i) => {
+                          const num = i + 1;
+                          const paid = num <= (sale.paidInstallments ?? 0);
+                          const isNext = num === (sale.paidInstallments ?? 0) + 1;
+                          return (
+                            <tr key={num}>
+                              <td className="px-4 py-3 font-medium">{num}ª parcela</td>
+                              <td className="px-4 py-3 text-right">{formatCurrency(sale.total / sale.installments!)}</td>
+                              <td className="px-4 py-3 text-center">
+                                {paid ? (
+                                  <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
+                                    <CheckCircle className="h-3.5 w-3.5" /> Pago
+                                  </span>
+                                ) : (
+                                  <span className="text-xs font-medium text-amber-600">Pendente</span>
+                                )}
+                              </td>
+                              <td className="px-4 py-3 text-right">
+                                {isNext && sale.status !== "cancelled" && (
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="h-7 text-xs text-emerald-600 border-emerald-600/30 hover:bg-emerald-600/10"
+                                    onClick={handlePayInstallment}
+                                    disabled={payInstallment.isPending}
+                                  >
+                                    <CheckCircle className="mr-1 h-3 w-3" /> Marcar Pago
+                                  </Button>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
 
             {sale.notes && (
               <Card>

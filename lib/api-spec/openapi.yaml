@@ -439,6 +439,18 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SaleDetail' }
+  /sales/{saleId}/pay-installment:
+    put:
+      tags: [Sales]
+      operationId: payInstallment
+      parameters:
+        - { name: saleId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sale' }
   /sales/{saleId}/status:
     put:
       tags: [Sales]
@@ -827,6 +839,7 @@ components:
         total: { type: number }
         paymentMethod: { type: string, enum: [cash, pix, credit, debit, term] }
         installments: { type: integer }
+        paidInstallments: { type: integer }
         status: { type: string, enum: [pending, paid, cancelled] }
         notes: { type: [string, 'null'] }
         createdAt: { type: string }

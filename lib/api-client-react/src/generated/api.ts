@@ -2532,6 +2532,84 @@ export function useGetSale<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
+export const getPayInstallmentUrl = (saleId: string) => {
+  return `/api/sales/${saleId}/pay-installment`;
+};
+
+export const payInstallment = async (
+  saleId: string,
+  options?: RequestInit,
+): Promise<Sale> => {
+  return customFetch<Sale>(getPayInstallmentUrl(saleId), {
+    ...options,
+    method: "PUT",
+  });
+};
+
+export const getPayInstallmentMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof payInstallment>>,
+    TError,
+    { saleId: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof payInstallment>>,
+  TError,
+  { saleId: string },
+  TContext
+> => {
+  const mutationKey = ["payInstallment"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof payInstallment>>,
+    { saleId: string }
+  > = (props) => {
+    const { saleId } = props ?? {};
+
+    return payInstallment(saleId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PayInstallmentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof payInstallment>>
+>;
+
+export type PayInstallmentMutationError = ErrorType<unknown>;
+
+export const usePayInstallment = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof payInstallment>>,
+    TError,
+    { saleId: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof payInstallment>>,
+  TError,
+  { saleId: string },
+  TContext
+> => {
+  return useMutation(getPayInstallmentMutationOptions(options));
+};
+
 export const getUpdateSaleStatusUrl = (saleId: string) => {
   return `/api/sales/${saleId}/status`;
 };

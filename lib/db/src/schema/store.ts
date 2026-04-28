@@ -110,6 +110,7 @@ export const sales = pgTable("sales", {
   total: numeric("total", { precision: 12, scale: 2 }).default("0").notNull(),
   paymentMethod: text("payment_method").notNull(),
   installments: integer("installments").default(1).notNull(),
+  paidInstallments: integer("paid_installments").default(0).notNull(),
   status: text("status").default("paid").notNull(),
   notes: text("notes"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),

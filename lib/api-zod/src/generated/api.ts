@@ -414,6 +414,7 @@ export const GetCustomerResponse = zod
             total: zod.number(),
             paymentMethod: zod.enum(["cash", "pix", "credit", "debit", "term"]),
             installments: zod.number().optional(),
+            paidInstallments: zod.number().optional(),
             status: zod.enum(["pending", "paid", "cancelled"]),
             notes: zod.string().nullish(),
             createdAt: zod.string(),
@@ -522,6 +523,7 @@ export const ListSalesResponseItem = zod.object({
   total: zod.number(),
   paymentMethod: zod.enum(["cash", "pix", "credit", "debit", "term"]),
   installments: zod.number().optional(),
+  paidInstallments: zod.number().optional(),
   status: zod.enum(["pending", "paid", "cancelled"]),
   notes: zod.string().nullish(),
   createdAt: zod.string(),
@@ -571,6 +573,7 @@ export const GetSaleResponse = zod
     total: zod.number(),
     paymentMethod: zod.enum(["cash", "pix", "credit", "debit", "term"]),
     installments: zod.number().optional(),
+    paidInstallments: zod.number().optional(),
     status: zod.enum(["pending", "paid", "cancelled"]),
     notes: zod.string().nullish(),
     createdAt: zod.string(),
@@ -591,6 +594,29 @@ export const GetSaleResponse = zod
         .optional(),
     }),
   );
+
+export const PayInstallmentParams = zod.object({
+  saleId: zod.coerce.string(),
+});
+
+export const PayInstallmentResponse = zod.object({
+  id: zod.string(),
+  customerId: zod.string().nullish(),
+  customerName: zod.string().nullish(),
+  customerPhone: zod.string().nullish(),
+  customerDocument: zod.string().nullish(),
+  sellerId: zod.string().nullish(),
+  sellerName: zod.string().nullish(),
+  subtotal: zod.number().optional(),
+  discount: zod.number().optional(),
+  total: zod.number(),
+  paymentMethod: zod.enum(["cash", "pix", "credit", "debit", "term"]),
+  installments: zod.number().optional(),
+  paidInstallments: zod.number().optional(),
+  status: zod.enum(["pending", "paid", "cancelled"]),
+  notes: zod.string().nullish(),
+  createdAt: zod.string(),
+});
 
 export const UpdateSaleStatusParams = zod.object({
   saleId: zod.coerce.string(),
@@ -613,6 +639,7 @@ export const UpdateSaleStatusResponse = zod.object({
   total: zod.number(),
   paymentMethod: zod.enum(["cash", "pix", "credit", "debit", "term"]),
   installments: zod.number().optional(),
+  paidInstallments: zod.number().optional(),
   status: zod.enum(["pending", "paid", "cancelled"]),
   notes: zod.string().nullish(),
   createdAt: zod.string(),
@@ -758,6 +785,7 @@ export const GetRecentSalesResponseItem = zod.object({
   total: zod.number(),
   paymentMethod: zod.enum(["cash", "pix", "credit", "debit", "term"]),
   installments: zod.number().optional(),
+  paidInstallments: zod.number().optional(),
   status: zod.enum(["pending", "paid", "cancelled"]),
   notes: zod.string().nullish(),
   createdAt: zod.string(),

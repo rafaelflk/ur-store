@@ -24,6 +24,7 @@ function serializeSale(
     total: toNum(s.total),
     paymentMethod: s.paymentMethod,
     installments: s.installments,
+    paidInstallments: s.paidInstallments,
     status: s.status,
     notes: s.notes,
     createdAt: s.createdAt.toISOString(),
@@ -136,6 +137,29 @@ router.get("/sales/:saleId", requireStore(), async (req: Request, res: Response)
       unitPrice: toNum(i.unitPrice),
     })),
   });
+});
+
+router.put("/sales/:saleId/pay-installment", requireStore("admin", "manager", "seller", "finance"), async (req: Request, res: Response) => {
+  const storeId = req.activeStoreId!;
+  const saleId = req.params.saleId as string;
+  const [existing] = await db.select().from(sales).where(and(eq(sales.id, saleId), eq(sales.storeId, storeId)));
+  if (!existing) {
+    res.status(404).json({ error: "Venda não encontrada" });
+    return;
+  }
+  if (existing.paidInstallments >= existing.installments) {
+    res.status(400).json({ error: "Todas as parcelas já foram pagas" });
+    return;
+  }
+  const newPaid = existing.paidInstallments + 1;
+  const newStatus = newPaid >= existing.installments ? "paid" : existing.status;
+  const [s] = await db
+    .update(sales)
+    .set({ paidInstallments: newPaid, status: newStatus })
+    .where(eq(sales.id, saleId))
+    .returning();
+  await logAudit({ storeId, userId: req.userId!, action: "pay_installment", entity: "sale", entityId: saleId, screen: "sales", ip: req.ip ?? null, details: { paidInstallments: newPaid } });
+  res.json(serializeSale(s));
 });
 
 router.put("/sales/:saleId/status", requireStore("admin", "manager", "seller", "finance"), async (req: Request, res: Response) => {

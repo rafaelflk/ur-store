@@ -7,6 +7,8 @@ import {
   useCreateProduct,
   useUpdateProduct,
   useDeleteProduct,
+  useListSuppliers,
+  getListSuppliersQueryKey,
   Product
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -56,6 +58,8 @@ export default function Products() {
   const { data: products, isLoading } = useListProducts({
     query: { enabled: !!storeId, queryKey: getListProductsQueryKey() }
   });
+
+  const { data: suppliers } = useListSuppliers({ query: { enabled: !!storeId, queryKey: getListSuppliersQueryKey() } });
 
   const createProduct = useCreateProduct();
   const updateProduct = useUpdateProduct();
@@ -289,6 +293,27 @@ export default function Products() {
                     )}
                   />
                 </div>
+                <FormField
+                  control={form.control}
+                  name="supplierId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Fornecedor</FormLabel>
+                      <FormControl>
+                        <select
+                          {...field}
+                          className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                        >
+                          <option value="">Nenhum</option>
+                          {(suppliers || []).map((s) => (
+                            <option key={s.id} value={s.id}>{s.name}</option>
+                          ))}
+                        </select>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                 <div className="grid grid-cols-2 gap-4">
                   <FormField
                     control={form.control}

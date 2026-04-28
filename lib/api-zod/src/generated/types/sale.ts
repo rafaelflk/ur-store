@@ -27,6 +27,7 @@ export interface Sale {
   total: number;
   paymentMethod: SalePaymentMethod;
   installments?: number;
+  paidInstallments?: number;
   status: SaleStatus;
   /** @nullable */
   notes?: string | null;
